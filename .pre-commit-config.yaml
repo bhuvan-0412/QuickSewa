@@ -62,5 +62,3 @@ repos:
         language: system
         pass_filenames: false
         files: ^package(-lock)?\.json$
-
-

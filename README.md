@@ -3,19 +3,18 @@
 
 ## About Project
 
-QuickSewa is a multilingual CivicTech platform designed to make reporting civic issues simple, fast, and accessible for every citizen, regardless of their language proficiency, literacy level, or technical expertise.
-
-Citizens often encounter problems such as potholes, overflowing garbage, broken streetlights, water leakage, and sewage issues, but existing complaint systems are often complex, time-consuming, and difficult to navigate.
-
-QuickSewa removes these barriers by allowing users to report issues in just a few steps:
-
-1. Upload a photo of the issue
-2. Select the issue category
-3. Capture location automatically
-4. Generate a complaint instantly
-5. Submit the report
-
-The platform aims to bridge the gap between citizens and local authorities by creating a simple, inclusive, and efficient civic reporting system.
+| Idea Sheet Column | Details |
+| :--- | :--- |
+| **Project Name** | **QuickSewa** (One-Tap Civic Grievance Reporter) |
+| **Theme / Category** | CivicTech / Citizen Grievance Redressal |
+| **Problem Statement** | Citizens encounter daily civic issues (potholes, garbage, broken streetlights, water leakages, sewage) but existing reporting systems are too complex, time-consuming, lack local language support, and are opaque. |
+| **Proposed Solution** | A zero-typing, photo-first, multilingual platform that automatically captures GPS location, generates standardized complaints, and lists issues on a public map for accountability and community verification. |
+| **Target Audience** | Citizens (especially non-English speakers, elderly, and digitally underrepresented communities) and Municipal Authorities (Corporations, Ward Officers, Field Engineers). |
+| **Core Features (MVP)** | 1. **Photo Upload**: Snap/select a photo.<br>2. **Multilingual UI**: Local language support (English, Telugu).<br>3. **Auto-Geolocation**: Automated GPS capture using browser Geolocation.<br>4. **Auto-Complaint Generation**: Generates templates based on issue type.<br>5. **Public Mapping**: Map visualization using Leaflet & OpenStreetMap.<br>6. **Status Tracking**: Follow complaint stages (Submitted, Review, Assigned, Resolved). |
+| **Technology Stack** | • **Frontend**: React / Next.js (App Router), Vanilla CSS, HTML, JS<br>• **Backend & Database**: Supabase (PostgreSQL, Storage, Auth), Next.js API Routes<br>• **AI**: Google Gemini 1.5 Flash Vision API (Auto-categorization from photos)<br>• **Maps**: Leaflet.js, OpenStreetMap |
+| **Social Impact** | Empowers grassroots civic action, closes the feedback loop between citizens and ward offices, enhances transparency via public maps, and bridges the digital divide for low-literacy users. |
+| **Future Enhancements** | • AI image-based issue type auto-detection.<br>• Voice-based reporting in regional languages.<br>• Text-to-speech for accessibility.<br>• Duplicate complaint detection using spatial metrics.<br>• Automated WhatsApp notifications for status updates. |
+| **Vision** | Create a community-driven civic framework where reporting any issue is as simple as taking a photo, enabling responsive and clean neighborhoods for all. |
 
 ---
 
@@ -273,37 +272,15 @@ QuickSewa reflects our mission of making civic participation fast, accessible, a
 
 ## Contributors
 
-### 1. Frontend & UI/UX Development
-* **Bhuvan Thota** (@bhuvanthota / @bhuvan-0412)
-  * Overhauled the UI/UX with modern Poppins typography, drag-and-drop cards, custom chip selectors, and animated success overlays.
-  * Implemented the central `LanguageProvider` and localizations for Telugu language support across all interfaces.
-  * Created the home page dashboard with animated statistical cards.
-  * Developed printable grievance report sheets.
+* **Bhuvan Thota** (@bhuvan-0412 / @bhuvanthota)
+  * **Frontend & UI/UX**: Overhauled the UI/UX with modern Poppins typography, drag-and-drop cards, custom chip selectors, and animated success overlays. Implemented the central `LanguageProvider` and localizations for Telugu language support across all interfaces. Created the home page dashboard with animated statistical cards and developed printable grievance report sheets.
+  * **Backend, Database & AI**: Developed the vision analysis query flow for Google Gemini 1.5 Flash API to categorize issues from images. Optimized image file compression before upload to speed up response time.
+  * **DevOps, Tooling & Compliance**: Created Git hooks using Husky and `lint-staged` for ESLint and Biome formatting.
 * **Vishal Borra** (@VishalBorra)
-  * Structured the project layout and customized base styles for mobile and desktop screens.
-  * Drafted initial project documentation and UI wireframes.
+  * **Frontend & UI/UX**: Structured the project layout and customized base styles for mobile and desktop screens. Drafted initial project documentation and UI wireframes.
+  * **Backend, Database & AI**: Configured Supabase integration, created PostgreSQL schemas, and developed SQL table migration scripts. Managed geolocation tracking coordinates and integrated the dual-mode location picker.
+  * **DevOps, Tooling & Compliance**: Managed repository branching strategy, pull requests, and branch merges.
 * **Ram Tejesh Pentela** (@RamTejeshPentela)
-  * Refactored component navigation routing and improved rendering of the complaint details view.
-
-### 2. Backend, Database & AI Integration
-* **Bhuvan Thota** (@bhuvanthota / @bhuvan-0412)
-  * Developed the vision analysis query flow for Google Gemini 1.5 Flash API to categorize issues from images.
-  * Optimized image file compression before upload to speed up response time.
-* **Vishal Borra** (@VishalBorra)
-  * Configured Supabase integration, created PostgreSQL schemas, and developed SQL table migration scripts.
-  * Managed geolocation tracking coordinates and integrated the dual-mode location picker.
-* **Ram Tejesh Pentela** (@RamTejeshPentela)
-  * Handled API routes for status updates, upvoting metrics, and sorting queries.
-
-### 3. DevOps, Tooling & Compliance
-* **Bhuvan Thota** (@bhuvanthota / @bhuvan-0412)
-  * Created Git hooks using Husky and lint-staged for ESLint and Biome formatting.
-* **Vishal Borra** (@VishalBorra)
-  * Managed repository branching strategy, pull requests, and branch merges.
-* **Ram Tejesh Pentela** (@RamTejeshPentela)
-  * Configured GitLab CI pipelines, GitHub Pages deployments, and resolved compliance checks.
-
-
-
-
-
+  * **Frontend & UI/UX**: Refactored component navigation routing and improved rendering of the complaint details view.
+  * **Backend, Database & AI**: Handled API routes for status updates, upvoting metrics, and sorting queries.
+  * **DevOps, Tooling & Compliance**: Configured GitLab CI pipelines, GitHub Pages deployments, and resolved compliance checks.
