@@ -15,7 +15,7 @@ cache:
 # 1. Lint & Format check (ESLint & Biome)
 lint_code:
   stage: lint
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm ci
     - npm run lint
@@ -23,7 +23,7 @@ lint_code:
 # 2. Dead Code Check (Knip)
 dead_code_check:
   stage: lint
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm ci
     - npm run knip
@@ -40,14 +40,14 @@ gitleaks_scan:
 # 4. Dependency Audit (npm audit)
 dependency_audit:
   stage: audit
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm audit --audit-level=high
 
 # 5. Coverage Reporting & Tests
 test_coverage:
   stage: test
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm ci
     - npm run test:cov
