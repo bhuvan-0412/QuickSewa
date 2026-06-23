@@ -15,17 +15,19 @@ cache:
 # 1. Lint & Format check (ESLint & Biome)
 lint_code:
   stage: lint
-  image: node:22-alpine          # Upgraded to Node 22 to satisfy package requirements
+  image: node:22-alpine
+  tags: []                      # <--- Empty brackets lets it pick the online runner
   script:
-    - npm install                # Changed from npm ci to bypass lockfile sync errors
+    - npm install
     - npm run lint
 
 # 2. Dead Code Check (Knip)
 dead_code_check:
   stage: lint
-  image: node:22-alpine          # Upgraded to Node 22
+  image: node:22-alpine
+  tags: []                      # <--- Added
   script:
-    - npm install                # Changed from npm ci
+    - npm install
     - npm run knip
 
 # 3. Secret Scanning (Gitleaks)
@@ -34,22 +36,25 @@ gitleaks_scan:
   image:
     name: zricethezav/gitleaks:latest
     entrypoint: [""]
+  tags: []                      # <--- Added
   script:
     - gitleaks detect --verbose --source=$CI_PROJECT_DIR
 
 # 4. Dependency Audit (npm audit)
 dependency_audit:
   stage: audit
-  image: node:22-alpine          # Upgraded to Node 22
+  image: node:22-alpine
+  tags: []                      # <--- Added
   script:
     - npm audit --audit-level=high
 
 # 5. Coverage Reporting & Tests
 test_coverage:
   stage: test
-  image: node:22-alpine          # Upgraded to Node 22
+  image: node:22-alpine
+  tags: []                      # <--- Added
   script:
-    - npm install                # Changed from npm ci
+    - npm install
     - npm run test:cov
   coverage: '/All files\s*\|\s*([\d\.]+)/'
   artifacts:
@@ -62,6 +67,7 @@ docker_build:
   image: docker:latest
   services:
     - docker:dind
+  tags: []                      # <--- Added
   script:
     - docker build -t quicksewa:latest .
   rules:
