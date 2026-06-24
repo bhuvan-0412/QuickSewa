@@ -34,6 +34,9 @@ variables:
   NEXT_TELEMETRY_DISABLED: "1"
   # npm cache directory for layer caching
   NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+  # Enable BuildKit for all Docker builds (better caching, parallel stages)
+  DOCKER_BUILDKIT: "1"
+  COMPOSE_DOCKER_CLI_BUILD: "1"
 
 # Cache node_modules and npm cache across jobs on the same branch
 cache:
@@ -194,16 +197,47 @@ docker_build:
   stage: package
   image: docker:27-cli
   services:
-    - docker:27-dind
+    - name: docker:27-dind
+      # Use overlay2 storage driver for better performance
+      command: ["--storage-driver=overlay2"]
   tags:
     - admin
+  # Retry on runner system failures (network errors, Docker Hub 503s, etc.)
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - scheduler_failure
   variables:
-    # Use the global DOCKER_DRIVER but override node image (not needed here)
     DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_BUILDKIT: "1"
     IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
     IMAGE_LATEST: "$CI_REGISTRY_IMAGE:latest"
+    # Base image used across all Dockerfile stages
+    # Pinned to a specific tag; update this deliberately, not on every build.
+    NODE_BASE_IMAGE: "node:22-alpine"
   before_script:
     - docker info
+    # Pre-pull the base image with retry to warm the daemon cache.
+    # If Docker Hub is returning 503s, this surfaces the error early with
+    # clear output before the full multi-stage build starts.
+    - |
+      echo "Pre-pulling base image: $NODE_BASE_IMAGE"
+      attempt=1
+      max_attempts=3
+      while [ $attempt -le $max_attempts ]; do
+        echo "Pull attempt $attempt/$max_attempts..."
+        docker pull "$NODE_BASE_IMAGE" && break
+        if [ $attempt -eq $max_attempts ]; then
+          echo "ERROR: Failed to pull $NODE_BASE_IMAGE after $max_attempts attempts."
+          echo "This is likely a Docker Hub outage or rate limit. Retry the job."
+          exit 1
+        fi
+        attempt=$((attempt + 1))
+        sleep $((attempt * 10))
+      done
+      echo "Base image pulled successfully."
   script:
     - >-
       docker build
