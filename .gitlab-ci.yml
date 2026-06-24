@@ -159,6 +159,20 @@ nextjs_build:
   stage: build
   tags:
     - admin
+  variables:
+    # Build-time stub values for NEXT_PUBLIC_ variables.
+    # These are NOT real credentials — they only satisfy Next.js static
+    # prerendering which executes module graphs server-side during next build.
+    # All actual Supabase calls happen at runtime in the browser (useEffect),
+    # so these values are never used to make real database requests.
+    #
+    # For deployments that need real runtime access, set the real values as
+    # protected CI/CD variables in GitLab:
+    #   Settings → CI/CD → Variables → NEXT_PUBLIC_SUPABASE_URL (protected)
+    #                                → NEXT_PUBLIC_SUPABASE_ANON_KEY (protected)
+    NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder-anon-key-for-build-only"
+    NEXT_PUBLIC_GEMINI_API_KEY: "placeholder-gemini-key-for-build-only"
   script:
     - npm ci --prefer-offline
     - npm run build
