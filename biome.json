@@ -36,7 +36,8 @@
       "!**/build",
       "!**/dist",
       "!**/coverage",
-      "!**/out"
+      "!**/out",
+      "!**/scratch"
     ]
   }
 }

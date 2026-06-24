@@ -1,28 +1,41 @@
+#!/bin/sh
+# =============================================================================
+# pre-commit — Fast quality gate on staged files only
+#
+# Runs:
+#   1. lint-staged  → Biome format/lint + ESLint (staged files only)
+#   2. knip         → Dead code detection (project-wide, fast)
+#
+# Does NOT run:
+#   - Tests (slow, belong in pre-push and CI)
+#   - Build (belongs in pre-push and CI)
+#
+# To skip in an emergency: git commit --no-verify
+# =============================================================================
 
-echo "==============================================="
-echo "Running JavaScript Pre-commit Hooks..."
-echo "==============================================="
+echo "================================================="
+echo "🔍 pre-commit: Running quality checks..."
+echo "================================================="
 
-# 1. Run lint-staged (Biome and Next Lint on staged files)
+# 1. Lint-staged: format + lint only staged files (fast)
 npx lint-staged
 if [ $? -ne 0 ]; then
-  echo "❌ Linting or formatting failed! Please fix errors before committing."
+  echo ""
+  echo "❌ Formatting or linting failed on staged files."
+  echo "   Run: npx lint-staged  (to see errors)"
+  echo "   Run: npm run lint     (full lint check)"
   exit 1
 fi
 
-# 2. Run Knip (dead code check)
+# 2. Knip: dead code detection (catches unused exports before they hit CI)
 npm run knip
 if [ $? -ne 0 ]; then
-  echo "❌ Dead code check failed! Please fix before committing."
+  echo ""
+  echo "❌ Dead code detected. Remove unused exports/files before committing."
+  echo "   Run: npm run knip  (to see details)"
   exit 1
 fi
 
-# 3. Run Jest Tests
-npm run test
-if [ $? -ne 0 ]; then
-  echo "❌ Unit tests failed! Please fix tests before committing."
-  exit 1
-fi
-
-echo "✅ All JavaScript checks passed successfully!"
+echo ""
+echo "✅ pre-commit checks passed."
 exit 0

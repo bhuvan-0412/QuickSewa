@@ -1,15 +1,47 @@
+# Dependencies — always reinstalled inside Docker from lockfile
 node_modules
+
+# Build output — rebuilt inside Docker
 .next
+out
+
+# Git metadata — not needed in image
 .git
 .gitignore
+.githooks
+.husky
+
+# Secrets & local env — must never enter the build context
 .env*.local
 .env.local
+.env
+
+# CI/CD & dev config — not needed at runtime
 .pre-commit-config.yaml
 .gitlab-ci.yml
+.editorconfig
+biome.json
+knip.json
+lint-staged.config.js
+renovate.json
+
+# Test files — production image has no tests
 __tests__
+coverage
+jest.config.*
+
+# Dev docs
 Dockerfile
 README.md
 CONTRIBUTING.md
 USER_MANUAL.md
 AGENTS.md
 CHANGELOG.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+compliance_report.md
+QuickSewa_Pitch.pptx
+cliff.toml
+
+# Scratch / artifacts
+scratch

@@ -1,62 +1,116 @@
+# =============================================================================
+# QuickSewa — GitLab CI/CD Pipeline
+#
+# Stages (in order):
+#   validate  → Formatting, linting, dead code detection
+#   security  → Secret scanning, dependency audit
+#   test      → Unit tests with coverage reporting
+#   build     → Next.js static export build
+#   package   → Docker image build (main branch only)
+#
+# Node version: 22-alpine (Active LTS — matches Dockerfile and local dev)
+# =============================================================================
+
 stages:
-  - lint
+  - validate
+  - security
   - test
-  - audit
   - build
+  - package
+
+# -----------------------------------------------------------------------------
+# Global defaults applied to every job that uses a node image
+# -----------------------------------------------------------------------------
+default:
+  image: node:22-alpine
+  interruptible: true
 
 variables:
   DOCKER_DRIVER: overlay2
+  # Suppress Husky lifecycle hooks in all CI jobs
+  HUSKY: "0"
+  CI: "true"
+  # Disable Next.js telemetry collection
+  NEXT_TELEMETRY_DISABLED: "1"
+  # npm cache directory for layer caching
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
 
+# Cache node_modules and npm cache across jobs on the same branch
 cache:
+  key:
+    files:
+      - package-lock.json
   paths:
     - .npm/
     - node_modules/
+  policy: pull-push
 
-# 1. Lint & Format check (ESLint & Biome)
+# =============================================================================
+# STAGE: validate
+# Purpose: Fast feedback — catch formatting, lint, and dead-code issues
+#          before any heavyweight steps run.
+# =============================================================================
+
+# 1. Formatting & Lint (Biome + ESLint via Next.js)
 lint_code:
-  stage: lint
-  image: node:22-alpine
+  stage: validate
   tags:
     - admin
   script:
-    - npm install
+    - npm ci --prefer-offline
     - npm run lint
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 
-# 2. Dead Code Check (Knip)
+# 2. Dead Code Detection (Knip)
 dead_code_check:
-  stage: lint
-  image: node:22-alpine
+  stage: validate
   tags:
     - admin
   script:
-    - npm install
+    - npm ci --prefer-offline
     - npm run knip
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+
+# =============================================================================
+# STAGE: security
+# Purpose: Block pipelines that introduce secrets or vulnerable dependencies.
+#          Runs in parallel for faster feedback.
+# =============================================================================
 
 # 3. Secret Scanning (Gitleaks)
 gitleaks_scan:
-  stage: audit
+  stage: security
   image:
     name: zricethezav/gitleaks:latest
     entrypoint: [""]
   tags:
     - admin
+  variables:
+    # Override the global node image default — Gitleaks uses its own image
+    GIT_DEPTH: "0"
   script:
-    - gitleaks detect --verbose --source=$CI_PROJECT_DIR
+    - gitleaks detect --verbose --source=$CI_PROJECT_DIR --redact
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 
 # 4. Dependency Audit (npm audit)
 dependency_audit:
-  stage: audit
-  image: node:22-alpine
+  stage: security
   tags:
     - admin
   script:
     # Always install from lockfile — never trust cached node_modules for security scans
     - npm ci --prefer-offline
-    # Generate machine-readable report for compliance artifact (don't fail here)
+    # Generate machine-readable JSON report (saved as artifact regardless of outcome)
     - npm audit --json > audit-report.json 2>&1 || true
-    # Hard-fail gate: block pipeline on HIGH or above
+    # Hard-fail gate: any HIGH or CRITICAL vulnerability blocks the pipeline
     - npm audit --audit-level=high
-    # Generate SBOM for supply-chain transparency (npm >= 10)
+    # Generate SBOM for supply-chain transparency (requires npm >= 10)
     - npm sbom --output-file sbom.json 2>/dev/null || echo "[INFO] SBOM skipped (npm < 10)"
   artifacts:
     when: always
@@ -64,30 +118,88 @@ dependency_audit:
       - audit-report.json
       - sbom.json
     expire_in: 90 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 
-# 5. Coverage Reporting & Tests
+# =============================================================================
+# STAGE: test
+# Purpose: Execute unit tests and collect coverage data.
+# =============================================================================
+
+# 5. Unit Tests + Coverage
 test_coverage:
   stage: test
-  image: node:22-alpine
   tags:
     - admin
   script:
-    - npm install
+    - npm ci --prefer-offline
     - npm run test:cov
   coverage: '/All files\s*\|\s*([\d\.]+)/'
   artifacts:
+    when: always
     paths:
       - coverage/
+    expire_in: 30 days
+    reports:
+      junit: coverage/junit.xml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
 
-# 6. Docker Build
-docker_build:
+# =============================================================================
+# STAGE: build
+# Purpose: Verify the Next.js application compiles to a valid static export.
+#          This validates that no import errors, missing env vars, or build
+#          configuration issues exist before packaging into Docker.
+# =============================================================================
+
+# 6. Next.js Build Verification
+nextjs_build:
   stage: build
-  image: docker:latest
-  services:
-    - docker:dind
   tags:
     - admin
   script:
-    - docker build -t quicksewa:latest .
+    - npm ci --prefer-offline
+    - npm run build
+  artifacts:
+    paths:
+      - out/
+    expire_in: 1 hour
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "feat/intial_code"'
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+
+# =============================================================================
+# STAGE: package
+# Purpose: Build and tag the production Docker image.
+#          Only runs on the main branch after all gates pass.
+# =============================================================================
+
+# 7. Docker Image Build
+docker_build:
+  stage: package
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  tags:
+    - admin
+  variables:
+    # Use the global DOCKER_DRIVER but override node image (not needed here)
+    DOCKER_TLS_CERTDIR: "/certs"
+    IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    IMAGE_LATEST: "$CI_REGISTRY_IMAGE:latest"
+  before_script:
+    - docker info
+  script:
+    - |
+      docker build \
+        --build-arg BUILDKIT_INLINE_CACHE=1 \
+        --label "org.opencontainers.image.revision=$CI_COMMIT_SHA" \
+        --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+        --label "org.opencontainers.image.source=$CI_PROJECT_URL" \
+        -t quicksewa:$CI_COMMIT_SHORT_SHA \
+        -t quicksewa:latest \
+        .
+    - docker image inspect quicksewa:latest --format='Image size: {{.Size}} bytes'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

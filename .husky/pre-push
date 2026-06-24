@@ -1,39 +1,45 @@
+#!/bin/sh
+# =============================================================================
+# pre-push — Full quality gate before code reaches the remote
+#
+# Runs:
+#   1. npm test   → Full unit test suite (catches regressions)
+#   2. npm build  → Next.js build (catches compile errors, missing deps)
+#
+# Why here and not pre-commit?
+#   Tests and builds are slow (10-60s). Running them on every commit creates
+#   developer friction. Running before push is the correct tradeoff:
+#   fast iteration locally, hard gate before sharing with the team.
+#
+# To skip in an emergency: git push --no-verify
+# =============================================================================
 
-# Pre-push hook to confirm before pushing to Swecha
-remote="$1"
-url="$2"
+echo "================================================="
+echo "🚀 pre-push: Running full quality gate..."
+echo "================================================="
 
-# Check if the push is directed to code.swecha.org
-if echo "$url" | grep -q "swecha"; then
-  echo "==============================================="
-  echo "⚠️ WARNING: You are attempting to push to Swecha!"
-  echo "Remote Name: $remote"
-  echo "Remote URL:  $url"
-  echo "==============================================="
-
-  # Try to redirect stdin to /dev/tty for interactive user input
-  if exec < /dev/tty 2>/dev/null; then
-    while true; do
-      read -p "Are you sure you want to push to Swecha? (y/n): " yn
-      case $yn in
-        [Yy]* )
-          echo "Proceeding with push to Swecha..."
-          break
-          ;;
-        [Nn]* )
-          echo "❌ Push to Swecha aborted by user."
-          exit 1
-          ;;
-        * )
-          echo "Please answer 'y' (yes) or 'n' (no)."
-          ;;
-      esac
-    done
-  else
-    echo "⚠️ Non-interactive environment detected. Cannot prompt for confirmation."
-    echo "To bypass this safety check, run: git push --no-verify"
-    exit 1
-  fi
+# 1. Unit tests — catches regressions before code reaches CI
+echo ""
+echo "📋 Running unit tests..."
+npm test
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "❌ Unit tests failed. Fix failing tests before pushing."
+  echo "   Run: npm test  (to see details)"
+  exit 1
 fi
 
+# 2. Build verification — ensures the app compiles cleanly
+echo ""
+echo "🔨 Verifying production build..."
+npm run build
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "❌ Build failed. Fix build errors before pushing."
+  echo "   Run: npm run build  (to see details)"
+  exit 1
+fi
+
+echo ""
+echo "✅ pre-push checks passed. Pushing to remote..."
 exit 0
