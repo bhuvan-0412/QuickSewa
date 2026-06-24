@@ -50,7 +50,20 @@ dependency_audit:
   tags:
     - admin
   script:
+    # Always install from lockfile — never trust cached node_modules for security scans
+    - npm ci --prefer-offline
+    # Generate machine-readable report for compliance artifact (don't fail here)
+    - npm audit --json > audit-report.json 2>&1 || true
+    # Hard-fail gate: block pipeline on HIGH or above
     - npm audit --audit-level=high
+    # Generate SBOM for supply-chain transparency (npm >= 10)
+    - npm sbom --output-file sbom.json 2>/dev/null || echo "[INFO] SBOM skipped (npm < 10)"
+  artifacts:
+    when: always
+    paths:
+      - audit-report.json
+      - sbom.json
+    expire_in: 90 days
 
 # 5. Coverage Reporting & Tests
 test_coverage:
