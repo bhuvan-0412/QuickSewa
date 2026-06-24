@@ -15,21 +15,21 @@ cache:
 # 1. Lint & Format check (ESLint & Biome)
 lint_code:
   stage: lint
-  image: node:20-alpine
+  image: node:22-alpine
   tags:
     - admin
   script:
-    - npm ci
+    - npm install
     - npm run lint
 
 # 2. Dead Code Check (Knip)
 dead_code_check:
   stage: lint
-  image: node:20-alpine
+  image: node:22-alpine
   tags:
     - admin
   script:
-    - npm ci
+    - npm install
     - npm run knip
 
 # 3. Secret Scanning (Gitleaks)
@@ -46,7 +46,7 @@ gitleaks_scan:
 # 4. Dependency Audit (npm audit)
 dependency_audit:
   stage: audit
-  image: node:20-alpine
+  image: node:22-alpine
   tags:
     - admin
   script:
@@ -55,11 +55,11 @@ dependency_audit:
 # 5. Coverage Reporting & Tests
 test_coverage:
   stage: test
-  image: node:20-alpine
+  image: node:22-alpine
   tags:
     - admin
   script:
-    - npm ci
+    - npm install
     - npm run test:cov
   coverage: '/All files\s*\|\s*([\d\.]+)/'
   artifacts:
