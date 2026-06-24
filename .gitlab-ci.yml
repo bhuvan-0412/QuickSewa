@@ -16,6 +16,8 @@ cache:
 lint_code:
   stage: lint
   image: node:20-alpine
+  tags:
+    - admin
   script:
     - npm ci
     - npm run lint
@@ -24,6 +26,8 @@ lint_code:
 dead_code_check:
   stage: lint
   image: node:20-alpine
+  tags:
+    - admin
   script:
     - npm ci
     - npm run knip
@@ -34,6 +38,8 @@ gitleaks_scan:
   image:
     name: zricethezav/gitleaks:latest
     entrypoint: [""]
+  tags:
+    - admin
   script:
     - gitleaks detect --verbose --source=$CI_PROJECT_DIR
 
@@ -41,6 +47,8 @@ gitleaks_scan:
 dependency_audit:
   stage: audit
   image: node:20-alpine
+  tags:
+    - admin
   script:
     - npm audit --audit-level=high
 
@@ -48,6 +56,8 @@ dependency_audit:
 test_coverage:
   stage: test
   image: node:20-alpine
+  tags:
+    - admin
   script:
     - npm ci
     - npm run test:cov
@@ -62,6 +72,8 @@ docker_build:
   image: docker:latest
   services:
     - docker:dind
+  tags:
+    - admin
   script:
     - docker build -t quicksewa:latest .
   rules:
