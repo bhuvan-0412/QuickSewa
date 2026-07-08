@@ -22,10 +22,10 @@ const CATEGORY_EMOJI = {
   Other: "📌",
 };
 
-export default function ReportClient() {
+export default function ReportClient({ id: propId }) {
   const { t, lang } = useLang();
   const params = useParams();
-  const id = params.id;
+  const id = propId || params?.id;
 
   const [complaint, setComplaint] = useState(null);
   const [loading, setLoading] = useState(true);
