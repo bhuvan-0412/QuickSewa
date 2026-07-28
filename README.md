@@ -1,10 +1,18 @@
 
 # QuickSewa – One-Tap Civic Grievance Reporter
 
+> 🌐 **Live Web Application**: [https://quick-sewa.vercel.app/](https://quick-sewa.vercel.app/)
+
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-quick--sewa.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://quick-sewa.vercel.app/)
+[![Status](https://img.shields.io/badge/Status-Active%20%26%20Deployed-success?style=for-the-badge)](https://quick-sewa.vercel.app/)
+
+---
+
 ## About Project
 
 | Idea Sheet Column | Details |
 | :--- | :--- |
+| **Live Web App** | 🚀 **[https://quick-sewa.vercel.app/](https://quick-sewa.vercel.app/)** |
 | **Project Name** | **QuickSewa** (One-Tap Civic Grievance Reporter) |
 | **Theme / Category** | CivicTech / Citizen Grievance Redressal |
 | **Problem Statement** | Citizens encounter daily civic issues (potholes, garbage, broken streetlights, water leakages, sewage) but existing reporting systems are too complex, time-consuming, lack local language support, and are opaque. |
