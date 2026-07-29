@@ -1,0 +1,137 @@
+/* BorderGlow.css — QuickSewa UI Component Styles */
+
+.border-glow-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--border-glow-radius, var(--radius-md, 18px));
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+/* Background spotlight and glowing edge */
+.border-glow-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--border-glow-width, 2px) * -1);
+  border-radius: inherit;
+  padding: var(--border-glow-width, 2px);
+  background: radial-gradient(
+    var(--border-glow-size, 250px) circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--border-glow-color, rgba(22, 163, 74, 0.45)) 0%,
+    var(--border-glow-color-secondary, rgba(22, 163, 74, 0.15)) 40%,
+    transparent 80%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: var(--border-glow-opacity, 0.4);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+}
+
+/* Hover backdrop glow spotlight behind the card */
+.border-glow-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--border-glow-size, 300px) circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--border-glow-color, rgba(22, 163, 74, 0.25)) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(12px);
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+/* Interactive Hover States */
+.border-glow-wrapper:hover::before,
+.border-glow-wrapper.is-hovered::before {
+  opacity: 1;
+}
+
+.border-glow-wrapper:hover::after,
+.border-glow-wrapper.is-hovered::after {
+  opacity: 0.85;
+}
+
+/* Continuous ambient pulse animation for animated variant when not hovered */
+.border-glow-wrapper.is-animated:not(:hover)::before {
+  animation: borderGlowPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes borderGlowPulse {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.998);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.002);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(0.998);
+  }
+}
+
+/* Inner content container */
+.border-glow-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bg-surface, #ffffff);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Variant Presets */
+.border-glow-wrapper[data-variant="primary"] {
+  --border-glow-color: rgba(22, 163, 74, 0.55);
+  --border-glow-color-secondary: rgba(34, 197, 94, 0.2);
+}
+
+.border-glow-wrapper[data-variant="civic"] {
+  --border-glow-color: rgba(2, 132, 199, 0.55);
+  --border-glow-color-secondary: rgba(56, 189, 248, 0.2);
+}
+
+.border-glow-wrapper[data-variant="flood"] {
+  --border-glow-color: rgba(3, 105, 161, 0.65);
+  --border-glow-color-secondary: rgba(14, 165, 233, 0.3);
+}
+
+.border-glow-wrapper[data-variant="subtle"] {
+  --border-glow-color: rgba(22, 163, 74, 0.3);
+  --border-glow-color-secondary: rgba(22, 163, 74, 0.08);
+}
+
+/* Accessibility & Motion Sensitivity */
+@media (prefers-reduced-motion: reduce) {
+  .border-glow-wrapper {
+    transition: none;
+  }
+  .border-glow-wrapper::before,
+  .border-glow-wrapper::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* High Contrast & Focus Indicator */
+.border-glow-wrapper:focus-within {
+  outline: 2px solid var(--primary, #16a34a);
+  outline-offset: 2px;
+}

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import BorderGlow from "../../components/ui/BorderGlow";
 import LangToggle from "../components/LangToggle";
 import { useLang } from "../lib/language";
 import { supabase } from "../lib/supabase";
@@ -91,7 +92,13 @@ export default function Dashboard() {
     setError(null);
     try {
       const { data, error: fetchError } = await supabase.from("complaints").select("*");
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        const errMsg = fetchError.message || "Failed to fetch complaints";
+        console.warn("Dashboard complaints query notice:", errMsg);
+        setError(`Unable to load complaints (${errMsg}). Please check connection.`);
+        setComplaints([]);
+        return;
+      }
 
       // Sort automatically: urgent DESC, upvotes DESC
       const sorted = (data || []).sort((a, b) => {
@@ -105,7 +112,8 @@ export default function Dashboard() {
 
       setComplaints(sorted);
     } catch (err) {
-      console.error("Dashboard failed to fetch complaints:", err);
+      const errMsg = err?.message || String(err);
+      console.warn("Dashboard failed to fetch complaints:", errMsg);
       setError("Failed to load complaints from the server.");
     } finally {
       setLoading(false);
@@ -474,7 +482,6 @@ export default function Dashboard() {
           >
             {activeTab === "complaints" ? t.refresh : "↻ Refresh Flood Reports"}
           </button>
-          <LangToggle />
         </div>
       </div>
 
@@ -566,16 +573,18 @@ export default function Dashboard() {
               { label: "Resolved", value: floodStats.resolved, color: "#16a34a", icon: "✅" },
             ]
         ).map((s) => (
-          <div
+          <BorderGlow
             key={s.label}
-            className="hover-lift"
-            style={{
+            variant={activeTab === "flood" ? "flood" : "subtle"}
+            borderRadius="20px"
+            contentStyle={{
               background: "white",
               borderRadius: 20,
               padding: "1.25rem 1rem",
               border: "1px solid #f1f5f9",
               textAlign: "center",
               boxShadow: "var(--shadow-sm)",
+              height: "100%",
             }}
           >
             <span style={{ fontSize: 24, display: "block", marginBottom: 6 }}>{s.icon}</span>
@@ -591,7 +600,7 @@ export default function Dashboard() {
             >
               {s.label}
             </p>
-          </div>
+          </BorderGlow>
         ))}
       </div>
 

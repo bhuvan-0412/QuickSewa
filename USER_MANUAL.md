@@ -25,8 +25,8 @@ QuickSewa allows citizens to report civic grievances (like potholes, overflowing
 ### Installation
 1. Clone the repository and install dependencies:
    ```bash
-   git clone https://code.swecha.org/VishalBorra/hackathon_30-5-26.git
-   cd hackathon_30-5-26
+   git clone https://github.com/bhuvan-0412/QuickSewa.git
+   cd QuickSewa
    npm install
    ```
 2. Configure your environment variables in `.env.local`:

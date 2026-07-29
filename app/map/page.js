@@ -43,10 +43,19 @@ export default function MapPage() {
         .from("complaints")
         .select("*")
         .order("created_at", { ascending: false });
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        const errMsg = fetchError.message || "Failed to fetch complaints";
+        console.warn("Supabase complaints query notice:", errMsg);
+        setError(
+          `Unable to load complaints from database (${errMsg}). Please check your connection.`,
+        );
+        setComplaints([]);
+        return;
+      }
       setComplaints(data || []);
     } catch (err) {
-      console.error("Failed to fetch complaints for map:", err);
+      const errMsg = err?.message || String(err);
+      console.warn("Failed to fetch complaints for map:", errMsg);
       setError("Could not fetch live complaints. Please check your connection.");
     } finally {
       setLoading(false);
@@ -294,7 +303,6 @@ export default function MapPage() {
           <div className="badge-premium">
             {filtered.length} {t.issues}
           </div>
-          <LangToggle />
         </div>
       </div>
 

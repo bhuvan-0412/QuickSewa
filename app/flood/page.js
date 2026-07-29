@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import BorderGlow from "../../components/ui/BorderGlow";
 import LangToggle from "../components/LangToggle";
 import { useLang } from "../lib/language";
 import { supabase } from "../lib/supabase";
@@ -214,15 +215,13 @@ export default function FloodPage() {
   // Fetch all reports from Supabase
   const fetchFloodReports = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from("flood_reports")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("flood_reports").select("*");
       if (error) throw error;
       setFloodReports(data || []);
       setLastUpdatedTime(new Date());
     } catch (err) {
-      console.error("Failed to fetch flood reports:", err);
+      console.warn("Failed to fetch flood reports:", err?.message || err);
+      setFloodReports([]);
     }
   }, []);
 
@@ -1216,7 +1215,6 @@ export default function FloodPage() {
             >
               {floodReports.length} REPORTS
             </span>
-            <LangToggle />
           </div>
         </div>
         <p style={{ fontSize: "0.8rem", opacity: 0.9, margin: 0, fontWeight: 500 }}>{t.subtitle}</p>

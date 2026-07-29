@@ -14,6 +14,9 @@
       "security": {
         "noDangerouslySetInnerHtml": "off"
       },
+      "suspicious": {
+        "noUnknownAtRules": "off"
+      },
       "style": {
         "noNonNullAssertion": "warn"
       },

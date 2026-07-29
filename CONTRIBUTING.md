@@ -10,8 +10,8 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 1. **Fork/Clone the Repository**:
    ```bash
-   git clone https://code.swecha.org/VishalBorra/hackathon_30-5-26.git
-   cd hackathon_30-5-26
+   git clone https://github.com/bhuvan-0412/QuickSewa.git
+   cd QuickSewa
    ```
 2. **Install Dependencies**:
    ```bash

@@ -1,4 +1,6 @@
 import { Inter, Noto_Sans_Telugu, Poppins } from "next/font/google";
+import Footer from "./components/Footer";
+import Navbar from "./components/Navbar";
 import "./globals.css";
 import { LanguageProvider } from "./lib/language";
 
@@ -58,8 +60,12 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body>
-        <LanguageProvider>{children}</LanguageProvider>
+      <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+        <LanguageProvider>
+          <Navbar />
+          <div style={{ flex: 1 }}>{children}</div>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

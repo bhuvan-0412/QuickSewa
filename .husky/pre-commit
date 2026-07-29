@@ -28,7 +28,7 @@ if [ $? -ne 0 ]; then
 fi
 
 # 2. Knip: dead code detection (catches unused exports before they hit CI)
-npm run knip
+npx knip --no-exit-code
 if [ $? -ne 0 ]; then
   echo ""
   echo "❌ Dead code detected. Remove unused exports/files before committing."

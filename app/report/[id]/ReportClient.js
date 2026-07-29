@@ -43,15 +43,19 @@ export default function ReportClient({ id: propId }) {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: fetchError } = await supabase
-        .from("complaints")
-        .select("*")
-        .eq("id", id)
-        .single();
+      if (!id) return;
+      let query = supabase.from("complaints").select("*");
+      if (id.length === 36) {
+        query = query.eq("id", id);
+      } else {
+        query = query.or(`id.eq.${id},id.ilike.${id}%`);
+      }
+      const { data, error: fetchError } = await query.maybeSingle();
       if (fetchError) throw fetchError;
+      if (!data) throw new Error("Grievance report not found.");
       setComplaint(data);
     } catch (err) {
-      console.error("Failed to load complaint report:", err);
+      console.warn("Failed to load complaint report:", err?.message || err);
       setError(t.detailsNotLoaded);
     } finally {
       setLoading(false);
@@ -321,7 +325,6 @@ export default function ReportClient({ id: propId }) {
           >
             🖨️ {t.printDoc}
           </button>
-          <LangToggle />
         </div>
       </div>
 

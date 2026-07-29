@@ -443,23 +443,36 @@ export default function Report() {
 
   // Submit report to Supabase Storage and complaints database table
   async function handleSubmit() {
-    if (!photo || !category || !location) return;
+    if (!photo || !category || !location) {
+      triggerToast("Please upload a photo, select a category, and pick a location.", "error");
+      return;
+    }
     setSubmitting(true);
 
     try {
-      // Compress the image file to speed up the upload process significantly
-      const fileToUpload = await compressImage(photoFile);
+      let photoUrl = photo;
+      if (photoFile) {
+        try {
+          const fileToUpload = await compressImage(photoFile);
+          const extension = fileToUpload?.name ? fileToUpload.name.split(".").pop() : "jpg";
+          const fileName = `complaint_${Date.now()}.${extension}`;
 
-      const extension = fileToUpload.name.split(".").pop() || "jpg";
-      const fileName = `complaint_${Date.now()}.${extension}`;
+          const { error: uploadError } = await supabase.storage
+            .from("complaint-photos")
+            .upload(fileName, fileToUpload);
 
-      const { error: uploadError } = await supabase.storage
-        .from("complaint-photos")
-        .upload(fileName, fileToUpload);
-
-      if (uploadError) throw uploadError;
-
-      const { data: urlData } = supabase.storage.from("complaint-photos").getPublicUrl(fileName);
+          if (!uploadError) {
+            const { data: urlData } = supabase.storage
+              .from("complaint-photos")
+              .getPublicUrl(fileName);
+            if (urlData?.publicUrl) {
+              photoUrl = urlData.publicUrl;
+            }
+          }
+        } catch (storageErr) {
+          console.warn("Storage upload notice (falling back to photo URL):", storageErr);
+        }
+      }
 
       const ward = getWard(location.lat, location.lng);
       let insertResult = null;
@@ -470,7 +483,7 @@ export default function Report() {
           .insert([
             {
               title: title || "Untitled Issue",
-              photo_url: urlData.publicUrl,
+              photo_url: photoUrl,
               category,
               severity,
               description,
@@ -502,7 +515,7 @@ export default function Report() {
           .insert([
             {
               title: title || "Untitled Issue",
-              photo_url: urlData.publicUrl,
+              photo_url: photoUrl,
               category,
               severity,
               description,
@@ -933,19 +946,19 @@ export default function Report() {
         </div>
       )}
 
-      <div style={{ maxWidth: 480, margin: "0 auto" }}>
-        {/* Header Bar and Language Selector Row */}
+      <div style={{ maxWidth: 600, margin: "0 auto" }}>
+        {/* Header Bar Row */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: "2rem",
+            marginBottom: "1.5rem",
             flexWrap: "wrap",
             gap: 12,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button
               onClick={() => router.push("/")}
               style={{
@@ -961,12 +974,13 @@ export default function Report() {
                 alignItems: "center",
                 justifyContent: "center",
               }}
+              title="Back to Home"
             >
               ←
             </button>
             <h1
               style={{
-                fontSize: 24,
+                fontSize: 26,
                 fontWeight: 800,
                 color: "#14532d",
                 margin: 0,
@@ -976,7 +990,6 @@ export default function Report() {
               {t.reportTitle}
             </h1>
           </div>
-          <LangToggle />
         </div>
 
         {/* CARD CONTENT */}
